@@ -1,0 +1,37 @@
+product_id,variant_name,vendor_id,location_name,quantity,price,visibility
+1,Carne Asada,1,Downtown Weekdays,60,3.50,approximate
+1,Al Pastor,1,Downtown Weekdays,60,3.50,approximate
+1,Veggie,1,Downtown Weekdays,25,3.00,approximate
+2,Small,1,Downtown Weekdays,40,3.00,hidden
+2,Large,1,Downtown Weekdays,30,4.50,hidden
+1,Carne Asada,1,Venice Saturdays,80,3.50,approximate
+1,Al Pastor,1,Venice Saturdays,80,3.50,approximate
+1,Veggie,1,Venice Saturdays,30,3.00,approximate
+2,Small,1,Venice Saturdays,50,3.00,hidden
+2,Large,1,Venice Saturdays,40,4.50,hidden
+1,Carne Asada,1,DTLA Night Market Booth,100,4.00,exact
+1,Al Pastor,1,DTLA Night Market Booth,100,4.00,exact
+1,Veggie,1,DTLA Night Market Booth,40,3.50,exact
+3,Regular,2,Koreatown Lot,35,12.00,approximate
+3,Spicy Pork,2,Koreatown Lot,25,12.50,approximate
+4,Standard,2,Koreatown Lot,40,8.00,hidden
+3,Regular,2,DTLA Night Market Booth,50,14.00,exact
+4,Standard,2,DTLA Night Market Booth,60,9.00,exact
+5,4oz Lavender,3,Melrose Flea Booth 12,18,14.00,exact
+5,8oz Lavender,3,Melrose Flea Booth 12,12,24.00,exact
+5,8oz Unscented,3,Melrose Flea Booth 12,6,22.00,approximate
+6,Medium Blue,3,Melrose Flea Booth 12,4,25.00,exact
+6,Large Pink,3,Melrose Flea Booth 12,0,25.00,exact
+5,4oz Lavender,3,Silver Lake Market Stall,10,14.00,exact
+5,8oz Lavender,3,Silver Lake Market Stall,3,24.00,approximate
+7,Small Mixed,4,Silver Lake Market Corner,15,15.00,exact
+7,Large Roses,4,Silver Lake Market Corner,6,35.00,exact
+7,Small Mixed,4,Echo Park Lake Path,10,15.00,hidden
+7,Large Roses,4,Echo Park Lake Path,4,35.00,hidden
+8,By the Pound,5,Silver Lake Market Stand,42.5,4.50,approximate
+9,Basket,5,Silver Lake Market Stand,30,6.00,exact
+10,Small,6,University Park Corner,50,4.00,hidden
+10,Large,6,University Park Corner,50,5.50,hidden
+11,Two Pack,6,University Park Corner,24,6.00,approximate
+10,Small,6,Melrose Flea Cart,40,4.50,exact
+10,Large,6,Melrose Flea Cart,40,6.00,exact
