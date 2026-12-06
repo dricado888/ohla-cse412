@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_name %}
+{% block title %}Listings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Listings</h1>
+    <p>Stock, price and visibility for each thing you sell at each location. Visibility is what customers
+       see: exact shows the number left, approximate shows "In stock" or "Only a few left", hidden shows nothing.</p>
+  </div>
+</div>
+
+<form class="box tinted" method="post" action="{{ url_for('vendor.listing_add') }}" style="margin-bottom:18px">
+  <h2>Add a listing</h2>
+  <div class="form-row">
+    <div class="field" style="flex:2"><label for="variant">Product</label>
+      <select id="variant" name="variant">
+        {% for v in variants %}<option value="{{ v.product_id }}|{{ v.variant_name }}">{{ v.product }} ({{ v.variant_name }}), {{ v.base_price|money }}{{ ' per ' ~ v.unit_of_measure if v.unit_of_measure != 'each' }}</option>{% endfor %}
+      </select></div>
+    <div class="field" style="flex:2"><label for="loc">Location</label>
+      <select id="loc" name="location_name">
+        {% for l in locations %}<option>{{ l.location_name }}</option>{% endfor %}
+      </select></div>
+    <div class="field"><label for="aq">Stock</label><input id="aq" name="quantity" value="10"></div>
+    <div class="field"><label for="ap">Price</label><input id="ap" name="price" placeholder="Base price"></div>
+    <div class="field"><label for="av">Visibility</label>
+      <select id="av" name="visibility"><option>exact</option><option>approximate</option><option>hidden</option></select></div>
+    <div class="field" style="flex:0"><button class="btn">Add listing</button></div>
+  </div>
+</form>
+
+{% for loc in locations %}
+<div class="box">
+  <div class="box-head">
+    <div>
+      <h3>{{ loc.location_name }}</h3>
+      <div class="meta">{{ loc.address }}{% if loc.market_name %}, at {{ loc.market_name }}{% endif %}</div>
+    </div>
+    <span class="small muted">{{ loc['items']|length }} listing{{ '' if loc['items']|length == 1 else 's' }}</span>
+  </div>
+  {% if loc['items'] %}
+  <table class="middle">
+    <tr><th>Item</th><th>Stock</th><th>Price</th><th>Visibility</th><th>Customers see</th><th></th></tr>
+    {% for i in loc['items'] %}
+    {% set fid = 'f' ~ loop.index ~ '-' ~ loc.location_name|replace(' ', '') %}
+    <tr>
+      <td>{{ product_name(i.product, i.variant_name) }}
+        <div class="small muted">Sold {{ 'each' if i.unit_of_measure == 'each' else 'by the ' ~ i.unit_of_measure }}{% if i.times_ordered %}, in {{ i.times_ordered }} past order{{ '' if i.times_ordered == 1 else 's' }}{% endif %}</div></td>
+      <td><input form="{{ fid }}" name="quantity" value="{{ i.quantity|qty }}" aria-label="Stock"></td>
+      <td><input form="{{ fid }}" name="price" value="{{ i.price }}" aria-label="Price"></td>
+      <td><select form="{{ fid }}" name="visibility" aria-label="Visibility">
+        {% for v in ['exact', 'approximate', 'hidden'] %}<option {{ 'selected' if v == i.visibility }}>{{ v }}</option>{% endfor %}
+      </select></td>
+      <td class="small">{{ stock_label(i.quantity, i.visibility) or 'Nothing' }}</td>
+      <td class="actions">
+        <form id="{{ fid }}" class="inline" method="post" action="{{ url_for('vendor.listing_update') }}">
+          <input type="hidden" name="product_id" value="{{ i.product_id }}">
+          <input type="hidden" name="variant_name" value="{{ i.variant_name }}">
+          <input type="hidden" name="location_name" value="{{ i.location_name }}">
+          <input type="hidden" name="product_name" value="{{ i.product }}">
+          <button class="btn small">Save</button>
+        </form>
+        <form class="inline" method="post" action="{{ url_for('vendor.listing_delete') }}"
+              onsubmit='return confirm({{ ("Stop selling " ~ i.product ~ " (" ~ i.variant_name ~ ") at " ~ i.location_name ~ "?")|tojson }})'>
+          <input type="hidden" name="product_id" value="{{ i.product_id }}">
+          <input type="hidden" name="variant_name" value="{{ i.variant_name }}">
+          <input type="hidden" name="location_name" value="{{ i.location_name }}">
+          <input type="hidden" name="product_name" value="{{ i.product }}">
+          <button class="btn danger small">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted small">Nothing listed here yet.</p>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

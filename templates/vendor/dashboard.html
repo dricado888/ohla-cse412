@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_name %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Sales for {{ session.vendor_name }}. Revenue counts what customers actually paid and leaves out cancelled orders.</p>
+  </div>
+</div>
+
+<div class="figures">
+  <div><div class="k">Revenue</div><div class="v">{{ stats.revenue|money }}</div></div>
+  <div><div class="k">Orders</div><div class="v">{{ stats.orders }}</div></div>
+  <div><div class="k">Units sold</div><div class="v">{{ stats.units|qty }}</div></div>
+  <div><div class="k">Open orders</div><div class="v">{{ open_orders }}</div>
+    {% if open_orders %}<a class="small" href="{{ url_for('vendor.orders') }}">See orders</a>{% endif %}</div>
+</div>
+
+<div class="grid side section">
+  <div class="box">
+    <h2>Best sellers</h2>
+    <table>
+      <tr><th>Item</th><th class="num">Units</th><th class="num">Revenue</th></tr>
+      {% for r in by_product %}
+      <tr><td>{{ product_name(r.product, r.variant_name) }}</td>
+          <td class="num">{{ r.units|qty }}</td><td class="num"><strong>{{ r.revenue|money }}</strong></td></tr>
+      {% else %}<tr><td colspan="3" class="muted">No sales yet.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div>
+    <div class="box">
+      <h2>Online and in person</h2>
+      <table>
+        <tr><th>Sold</th><th class="num">Orders</th><th class="num">Revenue</th></tr>
+        {% for r in by_channel %}
+        <tr><td>{{ 'Online' if r.channel == 'online' else 'In person' }}</td>
+            <td class="num">{{ r.orders }}</td><td class="num">{{ r.revenue|money }}</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+    <div class="box">
+      <h2>Under 10 left</h2>
+      {% if low_stock %}
+      <table>
+        {% for r in low_stock %}
+        <tr><td>{{ product_name(r.product, r.variant_name) }}<div class="small muted">{{ r.location_name }}</div></td>
+            <td class="num"><span class="stock {{ 'out' if r.quantity == 0 else 'low' }}">{{ 'Sold out' if r.quantity == 0 else r.quantity|qty ~ ' left' }}</span></td></tr>
+        {% endfor %}
+      </table>
+      <p class="small" style="margin-top:6px"><a href="{{ url_for('vendor.listings') }}">Restock on Listings</a></p>
+      {% else %}
+      <p class="muted small">Nothing is under 10.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

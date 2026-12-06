@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_name %}
+{% block title %}Walk-up sale{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Walk-up sale</h1>
+    <p>For someone who buys at the stall without an account. It's saved as an in-person order with no
+       customer, already picked up, and the stock goes down.</p>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Location">
+  {% for l in locations %}
+    <a class="{{ 'on' if l.location_name == location }}" href="{{ url_for('vendor.walkup', location=l.location_name) }}">{{ l.location_name }}</a>
+  {% endfor %}
+</nav>
+
+<form class="box" method="post" action="{{ url_for('vendor.walkup') }}" style="max-width:780px">
+  <input type="hidden" name="location" value="{{ location }}">
+  <h2>Selling at {{ location }}</h2>
+  {% if items %}
+  <table class="middle">
+    <tr><th>Item</th><th class="num">Price</th><th class="num">In stock</th><th class="num">Amount sold</th></tr>
+    {% for i in items %}
+    <tr>
+      <td>{{ product_name(i.product, i.variant_name) }}</td>
+      <td class="num">{{ i.price|money }}{% if i.unit_of_measure != 'each' %} per {{ i.unit_of_measure }}{% endif %}</td>
+      <td class="num">{{ i.quantity|qty }}</td>
+      <td class="num"><input name="amt|{{ i.product_id }}|{{ i.variant_name }}" placeholder="0" aria-label="Amount sold"></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <div class="form-row" style="margin-top:14px;justify-content:flex-end">
+    <div class="field" style="flex:0;min-width:180px;margin:0"><label for="m">Paid with</label>
+      <select id="m" name="method">{% for k, v in PAYMENT_METHODS.items() %}<option value="{{ k }}" {{ 'selected' if k == 'cash' }}>{{ v }}</option>{% endfor %}</select></div>
+    <button class="btn">Record sale</button>
+  </div>
+  {% else %}
+    <p class="muted">Nothing is listed at this location.</p>
+  {% endif %}
+</form>
+{% endblock %}

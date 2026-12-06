@@ -1,0 +1,35 @@
+{# "Horchata (Large)" with the variant in a lighter color #}
+{% macro product_name(product, variant) %}{{ product }} <span class="variant">({{ variant }})</span>{% endmacro %}
+
+{# one listing for sale, with its stock label and an add-to-cart form #}
+{% macro item_row(i, can_add=true) %}
+  {% set label = stock_label(i.quantity, i.visibility) %}
+  <div class="item">
+    <div>
+      <div class="name">{{ product_name(i.product, i.variant_name) }}</div>
+      {% if i.description or i.size %}<div class="desc">{{ i.description or '' }}{% if i.description and i.size %}, {% endif %}{{ i.size or '' }}</div>{% endif %}
+    </div>
+    <div class="right">
+      <div class="price">{{ i.price|money }}{% if i.unit_of_measure != 'each' %} <span class="per">per {{ i.unit_of_measure }}</span>{% endif %}</div>
+      {% if label %}
+        <div class="stock {{ 'out' if label == 'Sold out' else ('low' if label == 'Only a few left' or (i.visibility == 'exact' and i.quantity < 10)) }}">{{ label }}</div>
+      {% endif %}
+      {% if can_add and i.quantity > 0 %}
+      <form class="add-form" method="post" action="{{ url_for('customer.cart_add') }}">
+        <input type="hidden" name="product_id" value="{{ i.product_id }}">
+        <input type="hidden" name="variant_name" value="{{ i.variant_name }}">
+        <input type="hidden" name="vendor_id" value="{{ i.vendor_id }}">
+        <input type="hidden" name="location_name" value="{{ i.location_name }}">
+        <input type="hidden" name="product_name" value="{{ i.product }}">
+        <input name="amount" value="1" type="number" min="0" step="{{ '0.5' if i.unit_of_measure == 'lb' else '1' }}" aria-label="Amount">
+        <button class="btn plain small">Add to cart</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+{% endmacro %}
+
+{% macro status(s) %}<span class="status s-{{ s }}">{{ s|replace('_', ' ')|capitalize }}</span>{% endmacro %}
+
+{# "Open now, until 3 PM" in green, or when it opens next #}
+{% macro hours_now(st) %}<div class="hours-now {{ st[0] }}">{{ st[1] }}</div>{% endmacro %}

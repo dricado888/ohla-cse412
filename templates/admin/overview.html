@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Overview</h1>
+    <p>Revenue is what customers actually paid (order_item.unit_price_paid). Cancelled orders aren't counted.</p>
+  </div>
+</div>
+
+<div class="grid side">
+  <div class="box">
+    <h2>Vendors by revenue</h2>
+    <table>
+      <tr><th>Vendor</th><th>Type</th><th class="num">Orders</th><th class="num">Units</th><th class="num">Revenue</th></tr>
+      {% for v in leaderboard %}
+      <tr><td><strong>{{ v.business_name }}</strong></td>
+          <td>{{ VENDOR_TYPES[v.vendor_type] }}</td>
+          <td class="num">{{ v.orders }}</td><td class="num">{{ v.units|qty }}</td>
+          <td class="num"><strong>{{ v.revenue|money }}</strong></td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="box">
+    <h2>Rows in each table</h2>
+    <table>
+      {% for c in counts %}<tr><td class="code">{{ c.table_name }}</td><td class="num">{{ c.row_count }}</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+{% endblock %}

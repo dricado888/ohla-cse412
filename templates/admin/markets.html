@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Markets{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Markets</h1>
+    <p>Markets don't own vendors. Deleting a market keeps every vendor's selling location there; it just isn't
+       linked to a market anymore.</p>
+  </div>
+</div>
+
+<form class="box tinted" method="post" action="{{ url_for('admin.market_add') }}" style="margin-bottom:18px">
+  <h2>Add a market</h2>
+  <div class="form-row">
+    <div class="field" style="flex:2"><label for="mn">Name</label><input id="mn" name="name" placeholder="Leimert Park Saturday Market"></div>
+    <div class="field"><label for="mt">Type</label>
+      <select id="mt" name="market_type">{% for k, v in MARKET_TYPES.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+    <div class="field" style="flex:2"><label for="ma">Address</label><input id="ma" name="address" placeholder="4343 Leimert Blvd, Los Angeles, CA 90008"></div>
+  </div>
+  <div class="form-row">
+    <div class="field"><label for="sd">Start date</label><input id="sd" type="date" name="start_date"></div>
+    <div class="field"><label for="ed">End date (leave blank if it's every week)</label><input id="ed" type="date" name="end_date"></div>
+    <div class="field"><label for="ot">Opens</label><input id="ot" type="time" name="open_time" value="09:00"></div>
+    <div class="field"><label for="ct">Closes</label><input id="ct" type="time" name="close_time" value="14:00"></div>
+    <div class="field" style="flex:0"><button class="btn">Add market</button></div>
+  </div>
+</form>
+
+<table>
+  <tr><th>Market</th><th>When</th><th>Vendor locations</th><th></th></tr>
+  {% for m in markets %}
+  <tr>
+    <td><strong>{{ m.name }}</strong><div class="small muted">{{ MARKET_TYPES[m.market_type] }}, {{ m.address }}</div></td>
+    <td>{{ market_hours({'m_open': m.open_time, 'm_close': m.close_time, 'm_start': m.start_date, 'm_end': m.end_date}) }}
+      {% if not m.end_date %}<div class="small muted">Every week since {{ m.start_date.strftime('%b') }} {{ m.start_date.day }}, {{ m.start_date.year }}</div>{% endif %}</td>
+    <td>{{ m.stops }}{% if m.vendors %}<div class="small muted">{{ m.vendors }}</div>{% endif %}</td>
+    <td class="actions">
+      <form method="post" action="{{ url_for('admin.market_delete', market_id=m.market_id) }}"
+            onsubmit='return confirm({{ ("Delete " ~ m.name ~ "? Vendor locations there will be kept.")|tojson }})'>
+        <button class="btn danger small">Delete</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+
+<div class="section">
+  <h2>Vendor locations not at a market</h2>
+  <table>
+    <tr><th>Vendor</th><th>Location</th><th>Address</th></tr>
+    {% for l in unlinked %}<tr><td>{{ l.business_name }}</td><td><strong>{{ l.location_name }}</strong></td><td class="small muted">{{ l.address }}</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

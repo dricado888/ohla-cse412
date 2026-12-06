@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_row, hours_now %}
+{% block title %}Discover{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Discover</h1>
+    <p>Everything vendors have in stock, grouped by vendor and where they set up.</p>
+  </div>
+</div>
+
+<form class="box tinted filters form-row" method="get" action="{{ url_for('customer.discover') }}">
+  <div class="field" style="flex:2;min-width:200px"><label for="q">Search</label>
+    <input id="q" name="q" value="{{ f.q or '' }}" placeholder="Tacos, chai, Bloom Cart"></div>
+  <div class="field"><label for="market">Market</label>
+    <select id="market" name="market"><option value="">Any market</option>
+      {% for m in markets %}<option value="{{ m.market_id }}" {{ 'selected' if f.market == m.market_id|string }}>{{ m.name }}</option>{% endfor %}
+    </select></div>
+  <div class="field"><label for="category">Category</label>
+    <select id="category" name="category"><option value="">Any category</option>
+      {% for c in categories %}<option value="{{ c }}" {{ 'selected' if f.category == c }}>{{ c|capitalize }}</option>{% endfor %}
+    </select></div>
+  <div class="field"><label for="vtype">Vendor type</label>
+    <select id="vtype" name="vtype"><option value="">Any type</option>
+      {% for k, v in VENDOR_TYPES.items() %}<option value="{{ k }}" {{ 'selected' if f.vtype == k }}>{{ v }}</option>{% endfor %}
+    </select></div>
+  <div class="field"><label for="day">Open on</label>
+    <select id="day" name="day"><option value="">Any day</option>
+      {% for d in DAYS %}<option value="{{ loop.index0 }}" {{ 'selected' if f.day == loop.index0|string }}>{{ d }}</option>{% endfor %}
+    </select></div>
+  <label class="check"><input type="checkbox" name="open" value="1" {{ 'checked' if f.open }}> Open now</label>
+  <button class="btn">Search</button>
+  <a class="btn plain" href="{{ url_for('customer.discover') }}">Clear</a>
+</form>
+
+<nav class="tabs section" aria-label="Categories">
+  <a class="{{ 'on' if not f.category }}" href="{{ url_for('customer.discover') }}">All</a>
+  {% for c in categories %}
+    <a class="{{ 'on' if f.category == c }}" href="{{ url_for('customer.discover', category=c) }}">{{ c|capitalize }}</a>
+  {% endfor %}
+</nav>
+
+<p class="muted">{{ count }} item{{ '' if count == 1 else 's' }} from {{ stops|length }} location{{ '' if stops|length == 1 else 's' }}</p>
+{% if not stops %}
+  <p class="empty">Nothing matches those filters.{% if f.open %} Nobody on this list is open right now.{% endif %} Try removing a filter.</p>
+{% endif %}
+<div class="grid grid-2">
+  {% for s in stops %}
+  <div class="box">
+    <div class="box-head">
+      <div>
+        <h3><a href="{{ url_for('customer.vendor_page', vendor_id=s.vendor_id) }}">{{ s.business_name }}</a></h3>
+        <div class="meta">{{ s.location_name }}, {{ s.address }}</div>
+        {% if s.market_name %}<div class="meta">At {{ s.market_name }}</div>{% endif %}
+        {{ hours_now(s.status) }}
+      </div>
+      <span class="small muted nowrap">{{ VENDOR_TYPES[s.vendor_type] }}</span>
+    </div>
+    {% for i in s['items'] %}{{ item_row(i) }}{% endfor %}
+  </div>
+  {% endfor %}
+</div>
+
+<div class="section">
+  <h2>Markets</h2>
+  <table>
+    <tr><th>Market</th><th>Type</th><th>When</th><th>Where</th><th class="num">Vendors</th></tr>
+    {% for m in markets %}
+    <tr>
+      <td><a href="{{ url_for('customer.discover', market=m.market_id) }}"><strong>{{ m.name }}</strong></a></td>
+      <td>{{ MARKET_TYPES[m.market_type] }}</td>
+      <td>{{ market_hours({'m_open': m.open_time, 'm_close': m.close_time, 'm_start': m.start_date, 'm_end': m.end_date}) }}</td>
+      <td class="small muted">{{ m.address }}</td>
+      <td class="num">{{ m.stops }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

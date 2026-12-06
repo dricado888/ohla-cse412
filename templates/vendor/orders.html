@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status as status_label, product_name %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Orders</h1>
+    <p>Orders go from placed to preparing, ready, and picked up. Cancelling an order puts its items back in stock.</p>
+  </div>
+</div>
+
+<nav class="tabs" aria-label="Order status">
+  <a class="{{ 'on' if not status }}" href="{{ url_for('vendor.orders') }}">All <span class="n">{{ counts.values()|sum }}</span></a>
+  {% for s in ['placed', 'preparing', 'ready', 'picked_up', 'cancelled'] %}
+    <a class="{{ 'on' if status == s }}" href="{{ url_for('vendor.orders', status=s) }}">{{ s|replace('_', ' ')|capitalize }} <span class="n">{{ counts.get(s, 0) }}</span></a>
+  {% endfor %}
+</nav>
+
+<div class="grid grid-2">
+{% for o in orders %}
+  <div class="box">
+    <div class="box-head">
+      <div>
+        <h3>Order #{{ o.order_id }}</h3>
+        <div class="meta">{{ o.customer_name or 'Walk-up customer' }}, {{ 'online' if o.channel == 'online' else 'in person' }}, at {{ o.location_name }}</div>
+        <div class="meta">Placed {{ o.created_at|dt }}{% if o.pickup_time %}. Pickup {{ o.pickup_time|dt }}{% endif %}</div>
+      </div>
+      {{ status_label(o.status) }}
+    </div>
+    <table>
+      {% for i in o['items'] %}
+      <tr>
+        <td>{{ product_name(i.product, i.variant_name) }}</td>
+        <td class="num">{{ i.quantity|qty }} × {{ i.unit_price_paid|money }}
+          {% if i.price_now != i.unit_price_paid %}<div class="paid-then">Listing is {{ i.price_now|money }} now</div>{% endif %}</td>
+      </tr>
+      {% endfor %}
+      <tr><td><strong>Total</strong></td><td class="num"><strong>{{ o.total|money }}</strong></td></tr>
+    </table>
+    {% if o.status not in ('picked_up', 'cancelled') %}
+    <div style="margin-top:10px;text-align:right">
+      <form class="inline" method="post" action="{{ url_for('vendor.order_status', order_id=o.order_id) }}"
+            onsubmit="return confirm('Cancel order #{{ o.order_id }}? Its items go back into stock.')">
+        <input type="hidden" name="current" value="{{ o.status }}"><input type="hidden" name="action" value="cancel">
+        <button class="btn danger small">Cancel order</button></form>
+      <form class="inline" method="post" action="{{ url_for('vendor.order_status', order_id=o.order_id) }}">
+        <input type="hidden" name="current" value="{{ o.status }}"><input type="hidden" name="action" value="advance">
+        <button class="btn small">{{ NEXT_LABEL[o.status] }}</button></form>
+    </div>
+    {% endif %}
+  </div>
+{% else %}
+  <p class="empty">No orders here.</p>
+{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Products</h1>
+    <p>A product can come in several variants (sizes, flavors, units), each with a base price. The price at
+       each location is set on Listings.</p>
+  </div>
+</div>
+
+<form class="box tinted" method="post" action="{{ url_for('vendor.product_add') }}" style="margin-bottom:18px">
+  <h2>Add a product</h2>
+  <div class="form-row">
+    <div class="field" style="flex:2"><label for="pn">Name</label><input id="pn" name="name" placeholder="Agua fresca"></div>
+    <div class="field"><label for="pc">Category</label><input id="pc" name="category" placeholder="drink" list="cats"></div>
+    <div class="field" style="flex:3"><label for="pd">Description</label><input id="pd" name="description"></div>
+  </div>
+  <div class="form-row">
+    <div class="field"><label for="vn">First variant</label><input id="vn" name="variant_name" placeholder="Large"></div>
+    <div class="field"><label for="vs">Size</label><input id="vs" name="size" placeholder="24 oz"></div>
+    <div class="field"><label for="vu">Sold</label>
+      <select id="vu" name="unit_of_measure"><option value="each">each</option><option value="lb">by the lb</option><option value="basket">by the basket</option><option value="pack">by the pack</option></select></div>
+    <div class="field"><label for="vp">Base price</label><input id="vp" name="base_price" placeholder="4.50"></div>
+    <div class="field" style="flex:0"><button class="btn">Add product</button></div>
+  </div>
+  <datalist id="cats"><option>food</option><option>drink</option><option>produce</option><option>flowers</option><option>skincare</option><option>apparel</option></datalist>
+</form>
+
+<div class="grid grid-2">
+{% for p in products %}
+  <div class="box">
+    <div class="box-head">
+      <div><h3>{{ p.name }}</h3>{% if p.description %}<div class="meta">{{ p.description }}</div>{% endif %}</div>
+      <span class="small muted nowrap">{{ (p.category or 'No category')|capitalize }}</span>
+    </div>
+    <table>
+      <tr><th>Variant</th><th>Size</th><th>Sold</th><th class="num">Base price</th><th class="num">Listed at</th></tr>
+      {% for v in p.variants %}
+      <tr><td><strong>{{ v.variant_name }}</strong></td><td>{{ v.size or '' }}</td><td>{{ v.unit_of_measure }}</td>
+          <td class="num">{{ v.base_price|money }}</td><td class="num">{{ v.locations }} location{{ '' if v.locations == 1 else 's' }}</td></tr>
+      {% endfor %}
+    </table>
+    <form class="form-row" method="post" action="{{ url_for('vendor.variant_add') }}" style="margin-top:10px">
+      <input type="hidden" name="product_id" value="{{ p.product_id }}">
+      <div class="field" style="margin:0"><input name="variant_name" placeholder="New variant" aria-label="Variant name"></div>
+      <div class="field" style="margin:0;max-width:110px"><input name="base_price" placeholder="Price" aria-label="Base price"></div>
+      <button class="btn plain small">Add variant</button>
+    </form>
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

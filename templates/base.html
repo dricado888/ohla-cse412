@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Ohla{% endblock %} | Ohla</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='ohla.css') }}">
+</head>
+<body>
+{% set mode = session.get('mode') %}
+{% set ep = request.endpoint or '' %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="{{ url_for('home') }}"><img class="logo" src="{{ url_for('static', filename='img/ohla-logo-white.png') }}" alt="Ohla"></a>
+
+    {% if session.get('user_id') %}
+    <nav class="nav">
+      {% if mode == 'customer' %}
+        <a href="{{ url_for('customer.discover') }}" class="{{ 'on' if ep in ('customer.discover', 'customer.vendor_page') }}">Discover</a>
+        <a href="{{ url_for('customer.cart') }}" class="{{ 'on' if ep == 'customer.cart' }}">Cart{% if session.get('cart') %} ({{ session['cart']|length }}){% endif %}</a>
+        <a href="{{ url_for('customer.my_orders') }}" class="{{ 'on' if ep == 'customer.my_orders' }}">My orders</a>
+      {% elif mode == 'vendor' %}
+        <a href="{{ url_for('vendor.dashboard') }}" class="{{ 'on' if ep == 'vendor.dashboard' }}">Dashboard</a>
+        <a href="{{ url_for('vendor.orders') }}" class="{{ 'on' if ep == 'vendor.orders' }}">Orders</a>
+        <a href="{{ url_for('vendor.listings') }}" class="{{ 'on' if ep == 'vendor.listings' }}">Listings</a>
+        <a href="{{ url_for('vendor.products') }}" class="{{ 'on' if ep == 'vendor.products' }}">Products</a>
+        <a href="{{ url_for('vendor.walkup') }}" class="{{ 'on' if ep == 'vendor.walkup' }}">Walk-up sale</a>
+      {% elif mode == 'admin' %}
+        <a href="{{ url_for('admin.overview') }}" class="{{ 'on' if ep == 'admin.overview' }}">Overview</a>
+        <a href="{{ url_for('admin.markets') }}" class="{{ 'on' if ep == 'admin.markets' }}">Markets</a>
+      {% endif %}
+    </nav>
+
+    <div class="who">
+      {% if mode == 'vendor' and session.get('vendors')|length > 1 %}
+        <form method="post" action="{{ url_for('switch_vendor') }}">
+          <select name="vendor_id" onchange="this.form.submit()" aria-label="Business">
+            {% for v in session['vendors'] %}
+              <option value="{{ v.vendor_id }}" {{ 'selected' if v.vendor_id == session.get('vendor_id') }}>{{ v.business_name }}</option>
+            {% endfor %}
+          </select>
+        </form>
+      {% elif mode == 'vendor' %}
+        <span>{{ session.get('vendor_name') }}</span>
+      {% endif %}
+
+      {% for r in session.get('roles', []) if r != mode %}
+        <form method="post" action="{{ url_for('switch_mode', mode=r) }}"><button class="top-link">Switch to {{ r }} view</button></form>
+      {% endfor %}
+
+      <strong>{{ session.get('name') }}</strong>
+      <form method="post" action="{{ url_for('logout') }}"><button class="top-link">Sign out</button></form>
+    </div>
+    {% endif %}
+  </div>
+</header>
+<div class="awning"></div>
+
+<main>
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ cat }}" role="status">{{ msg }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+
+<footer><div>Ohla, a CSE 412 project by Group 25. Everything here is sample data.</div></footer>
+</body>
+</html>

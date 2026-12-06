@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import product_name %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Your cart</h1>
+    <p>Prices are today's prices. They're saved with your order when you place it.</p>
+  </div>
+</div>
+
+{% if not stops %}
+  <p class="empty">Your cart is empty. Find something on <a href="{{ url_for('customer.discover') }}">Discover</a>.</p>
+{% else %}
+<div class="grid side">
+  <div>
+    {% for s in stops %}
+    <div class="box">
+      <h3>{{ s.business_name }}</h3>
+      <div class="meta" style="margin-bottom:6px">Pickup at {{ s.location_name }}, {{ s.address }}</div>
+      <table>
+        <tr><th>Item</th><th class="num">Amount</th><th class="num">Price</th><th class="num">Total</th><th></th></tr>
+        {% for i in s['items'] %}
+        <tr>
+          <td>{{ product_name(i.product, i.variant_name) }}
+            {% set label = stock_label(i.quantity, i.visibility) %}
+            {% if label %}<div class="small muted">{{ label }}</div>{% endif %}</td>
+          <td class="num">{{ i.amount|qty }}{% if i.unit_of_measure != 'each' %} {{ i.unit_of_measure }}{% endif %}</td>
+          <td class="num">{{ i.price|money }}</td>
+          <td class="num"><strong>{{ i.line_total|money }}</strong></td>
+          <td class="actions"><form class="inline" method="post" action="{{ url_for('customer.cart_remove') }}">
+            <input type="hidden" name="key" value="{{ i.key }}"><button class="btn danger small">Remove</button></form></td>
+        </tr>
+        {% endfor %}
+      </table>
+      <p class="small muted num" style="margin:6px 0 0">Subtotal {{ s.subtotal|money }}</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <form class="box tinted" method="post" action="{{ url_for('customer.checkout') }}">
+    <h2>Checkout</h2>
+    <div class="field"><label for="pickup">Pickup time</label>
+      <input id="pickup" type="datetime-local" name="pickup_time" value="{{ default_pickup }}"></div>
+    <div class="field"><label for="method">Pay with</label>
+      <select id="method" name="method">
+        {% for k, v in PAYMENT_METHODS.items() %}<option value="{{ k }}">{{ v }}{{ ' (pay at pickup)' if k == 'cash' }}</option>{% endfor %}
+      </select></div>
+    <div class="total-row"><span>Total</span><span>{{ total|money }}</span></div>
+    <p class="small muted">
+      {% if stops|length > 1 %}Each of the {{ stops|length }} vendors gets their own order, but you pay once.
+      {% else %}One order for {{ stops[0].business_name }}.{% endif %}</p>
+    <button class="btn wide">Place order</button>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

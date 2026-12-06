@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Can't reach the database{% endblock %}
+{% block content %}
+<div class="box" style="max-width:720px;margin:30px auto">
+  <h1>Can't reach the database</h1>
+  <p>Ohla couldn't connect to PostgreSQL. Check that the PostgreSQL service is running and that the values in
+     <span class="code">.env</span> are right, then refresh this page.</p>
+  <pre class="small muted" style="white-space:pre-wrap">{{ error }}</pre>
+</div>
+{% endblock %}

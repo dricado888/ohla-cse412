@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_macros.html" import item_row, hours_now %}
+{% block title %}{{ vendor.business_name }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ url_for('customer.discover') }}">Back to Discover</a>
+<div class="page-head">
+  <div>
+    <h1>{{ vendor.business_name }}</h1>
+    <p>{{ VENDOR_TYPES[vendor.vendor_type] }}, at {{ locations|length }} location{{ '' if locations|length == 1 else 's' }}. Prices and stock can be different at each one.</p>
+  </div>
+</div>
+
+<div class="grid grid-2">
+{% for loc in locations %}
+  <div class="box">
+    <h3>{{ loc.location_name }}</h3>
+    <div class="meta">{{ loc.address }}</div>
+    {{ hours_now(loc.status) }}
+    <ul class="hours">
+      {% if loc.market_name %}
+        <li>{{ market_hours(loc) }}, at {{ loc.market_name }}</li>
+      {% endif %}
+      {% for line in weekly_hours(loc.hours) %}<li>{{ line }}</li>{% endfor %}
+    </ul>
+    {% for i in loc['items'] %}{{ item_row(i) }}{% else %}<p class="muted small">Nothing listed here yet.</p>{% endfor %}
+  </div>
+{% endfor %}
+</div>
+{% endblock %}

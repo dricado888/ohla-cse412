@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status, product_name %}
+{% block title %}My orders{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>My orders</h1>
+    <p>You can cancel an order until the vendor starts making it.</p>
+  </div>
+</div>
+
+{% for c in checkouts %}
+<div class="box">
+  <div class="box-head">
+    <div>
+      <h3>Checkout #{{ c.checkout_id }}</h3>
+      <div class="meta">Placed {{ c.created_at|dt }}</div>
+    </div>
+    <div class="price">{{ c.total|money }}</div>
+  </div>
+
+  {% for o in c.orders %}
+  <div style="border-top:1px solid var(--line);padding:10px 0 4px">
+    <div class="box-head" style="margin-bottom:2px">
+      <div>
+        <strong>{{ o.business_name }}</strong> <span class="muted">order #{{ o.order_id }}</span>
+        <div class="meta">Pickup at {{ o.location_name }}{% if o.pickup_time %}, {{ o.pickup_time|dt }}{% endif %}</div>
+      </div>
+      <div>
+        {{ status(o.status) }}
+        {% if o.status == 'placed' %}
+        <form class="inline" method="post" action="{{ url_for('customer.cancel_order', order_id=o.order_id) }}"
+              onsubmit="return confirm('Cancel order #{{ o.order_id }} from {{ o.business_name }}?')">
+          <button class="btn danger small">Cancel</button></form>
+        {% endif %}
+      </div>
+    </div>
+    <table>
+      {% for i in o['items'] %}
+      <tr>
+        <td>{{ product_name(i.product, i.variant_name) }}</td>
+        <td class="num">{{ i.quantity|qty }} × {{ i.unit_price_paid|money }}
+          {% if i.price_now != i.unit_price_paid %}<div class="paid-then">Price is {{ i.price_now|money }} now. You paid {{ i.unit_price_paid|money }}.</div>{% endif %}</td>
+        <td class="num" style="width:100px"><strong>{{ (i.quantity * i.unit_price_paid)|money }}</strong></td>
+      </tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endfor %}
+
+  <div class="small" style="border-top:1px solid var(--line);padding-top:8px">
+    {% for p in c.payments %}
+      <div>{% if p.status == 'completed' %}Paid {{ p.amount|money }} by {{ PAYMENT_METHODS[p.method]|lower if p.method != 'p2p' else 'Venmo / Zelle' }}
+      {% elif p.status == 'pending' and p.method == 'cash' %}{{ p.amount|money }} in cash, to pay at pickup
+      {% elif p.status == 'pending' %}{{ p.amount|money }} by {{ PAYMENT_METHODS[p.method]|lower if p.method != 'p2p' else 'Venmo / Zelle' }}, not paid yet
+      {% else %}{{ p.amount|money }} refunded{% endif %}</div>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+<p class="empty">No orders yet. Find something on <a href="{{ url_for('customer.discover') }}">Discover</a>.</p>
+{% endfor %}
+{% endblock %}
